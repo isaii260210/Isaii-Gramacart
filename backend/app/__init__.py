@@ -1,0 +1,1 @@
+"""GramaKart backend application package."""
