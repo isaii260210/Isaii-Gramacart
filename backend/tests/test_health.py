@@ -38,10 +38,12 @@ def test_health_endpoint_with_connected_database(client: TestClient, monkeypatch
     assert response.json()["database"] == {"configured": True, "status": "connected"}
 
 
-def test_check_database_health_handles_none_engine() -> None:
-    """Passing no engine and having no configured global engine returns not_configured."""
+def test_check_database_health_handles_none_engine(monkeypatch) -> None:
+    """When no database engine is configured, check_database_health returns not_configured."""
+    monkeypatch.setattr("app.core.database._engine", None)
     result = check_database_health(engine=None)
-    assert result["status"] in {"not_configured", "connected", "unreachable"}
+    assert result["status"] == "not_configured"
+    assert result["configured"] is False
 
 
 def test_normalize_database_url_uses_psycopg_v3() -> None:

@@ -21,10 +21,12 @@ class Settings(BaseSettings):
 
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
-    # Supabase & PostgreSQL (server-side only)
+    # Supabase & PostgreSQL (server-side only; never exposed to frontend)
     supabase_url: str | None = None
     supabase_secret_key: str | None = None
     supabase_jwt_audience: str = "authenticated"
+    supabase_jwt_secret: str | None = None
+    supabase_jwks_timeout_seconds: float = 5.0
     database_url: str | None = None
 
     # MVP Business Defaults (used in Phase 2B+)
@@ -32,6 +34,7 @@ class Settings(BaseSettings):
     reservation_ttl_minutes: int = 15
     cod_enabled: bool = False
     simulated_payments_enabled: bool = True
+    field_encryption_key: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=str(BACKEND_ROOT / ".env"),
@@ -48,7 +51,14 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 
-    @field_validator("database_url", "supabase_url", "supabase_secret_key", mode="before")
+    @field_validator(
+        "database_url",
+        "supabase_url",
+        "supabase_secret_key",
+        "supabase_jwt_secret",
+        "field_encryption_key",
+        mode="before",
+    )
     @classmethod
     def empty_string_to_none(cls, value: str | None) -> str | None:
         """Treat blank env vars from templates as unset (None)."""

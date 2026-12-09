@@ -30,11 +30,13 @@ def create_db_engine(settings: Settings | None = None) -> Engine | None:
         return None
 
     normalized_url = normalize_database_url(cfg.database_url)
+    connect_args = {"connect_timeout": 5} if normalized_url.startswith("postgresql") else {}
     return create_engine(
         normalized_url,
         pool_pre_ping=True,
         pool_size=5,
         max_overflow=10,
+        connect_args=connect_args,
     )
 
 
